@@ -1,5 +1,6 @@
 package com.slotbook.booking;
 
+import java.time.Instant;
 import java.util.Objects;
 
 import com.slotbook.room.Room;
@@ -39,6 +40,9 @@ public class Booking {
     @Column(nullable = false, length = 20)
     private BookingStatus status;
 
+    @Embedded
+    private Cancellation cancellation;
+
     protected Booking() {
         // Required by JPA
     }
@@ -48,6 +52,14 @@ public class Booking {
         this.user = Objects.requireNonNull(user, "User must not be null");
         this.slot = Objects.requireNonNull(slot, "Time slot must not be null");
         this.status = BookingStatus.ACTIVE;
+    }
+
+    public void cancel(String reason, User by) {
+        if (!isActive()) {
+            throw new IllegalStateException("Booking is already cancelled");
+        }
+        this.cancellation = new Cancellation(reason, by, Instant.now());
+        this.status = BookingStatus.CANCELLED;
     }
 
     public boolean isActive() {
@@ -72,6 +84,10 @@ public class Booking {
 
     public BookingStatus getStatus() {
         return status;
+    }
+
+    public Cancellation getCancellation() {
+        return cancellation;
     }
 
     @Override

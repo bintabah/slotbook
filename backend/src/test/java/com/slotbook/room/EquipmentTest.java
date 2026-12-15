@@ -51,7 +51,7 @@ class EquipmentTest {
 
         ReflectionTestUtils.setField(projector, "id", 1L);
 
-        assertThat(equipments).contains(projector);
+        assertThat(equipments.contains(projector)).isTrue();
     }
 
     @Test
